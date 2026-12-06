@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#241119">
+<meta name="robots" content="noindex, nofollow">
+<title>لوحة التحكم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Reem+Kufi:wght@600;700&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --plum-1:#7A3654;--plum-2:#40202F;--plum-3:#241119;--plum-4:#2C1622;
+  --on:#F8EAD9;--soft:rgba(248,234,217,.62);
+  --gold:#E8CE86;--gold-2:#D8B44A;--line:rgba(232,206,134,.22);
+}
+body{
+  font-family:'Cairo',system-ui,sans-serif;background:var(--plum-3);color:var(--on);
+  -webkit-font-smoothing:antialiased;min-height:100vh;padding-bottom:96px;
+}
+h1,h2,h3{font-family:'Reem Kufi',sans-serif;font-weight:700}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px}
+
+/* gate */
+.gate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:22px;
+  background:radial-gradient(85% 50% at 50% 0%, #7A3654 0%, #40202F 52%, #241119 100%)}
+.card{width:100%;max-width:360px;text-align:center;padding:32px 22px;border-radius:26px;
+  background:rgba(255,255,255,.04);border:1px solid var(--line);box-shadow:0 30px 50px -34px rgba(0,0,0,.9)}
+.kick{font-size:10.5px;letter-spacing:.3em;font-weight:700;color:rgba(232,206,134,.85)}
+.card h1{font-size:22px;margin:14px 0 6px;color:#FDF2E2}
+.card p{font-size:12.5px;color:var(--soft);margin-bottom:18px;line-height:1.7}
+input,textarea,select{width:100%;font-family:inherit;font-size:15px;color:#FDF2E2;
+  background:rgba(0,0,0,.32);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+input:focus,textarea:focus{outline:none;border-color:rgba(232,206,134,.6)}
+textarea{resize:vertical;line-height:1.7;font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;
+  font-family:inherit;font-size:15px;font-weight:700;padding:13px 20px;border-radius:13px;
+  color:#2A1520;background:linear-gradient(135deg,#F2DFAE 0%,#D8B44A 52%,#B08D28 100%);
+  box-shadow:0 16px 26px -16px rgba(201,162,39,.7);width:100%}
+.btn.ghost{background:rgba(255,255,255,.06);color:var(--gold);border:1px solid var(--line);box-shadow:none;font-weight:600}
+.btn.sm{width:auto;padding:9px 14px;font-size:13px;border-radius:10px}
+.btn:disabled{opacity:.5}
+.err{min-height:18px;margin-top:12px;font-size:12px;font-weight:600;color:#F0B4B4}
+
+/* app */
+header{position:sticky;top:0;z-index:20;background:rgba(36,17,25,.94);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);padding:12px 0 0}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header h1{font-size:16px;color:var(--gold)}
+header .live{font-size:11px;color:var(--soft)}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 16px 0;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:none;font-family:inherit;font-size:13px;font-weight:600;padding:9px 14px;border-radius:999px;
+  background:rgba(255,255,255,.05);color:var(--soft);border:1px solid transparent;cursor:pointer}
+nav button.on{background:rgba(232,206,134,.14);color:var(--gold);border-color:var(--line)}
+main{padding:18px 0 10px}
+.panel{display:none}
+.panel.on{display:block}
+.hint{font-size:12px;color:var(--soft);line-height:1.8;margin-bottom:14px}
+.row{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px}
+.row .top{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.thumb{width:62px;height:62px;border-radius:10px;background:#3a2331 center/cover no-repeat;flex:none;
+  border:1px solid var(--line)}
+.row label{display:block;font-size:11px;color:var(--soft);margin:8px 0 5px}
+.row input,.row textarea{font-size:14px;padding:10px 12px}
+.row .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+.mini{background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--on);font-family:inherit;
+  font-size:12px;padding:7px 12px;border-radius:9px;cursor:pointer}
+.mini.del{color:#F0B4B4}
+.empty{text-align:center;color:var(--soft);font-size:12.5px;padding:26px 0}
+.addrow{border:1.5px dashed rgba(232,206,134,.4);border-radius:14px;padding:14px;text-align:center;
+  color:var(--gold);font-size:13.5px;font-weight:600;cursor:pointer;background:rgba(255,255,255,.02)}
+.addrow input{display:none}
+.pub{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(36,17,25,.96);
+  border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.pub .wrap{display:flex;flex-direction:column;gap:8px}
+.status{font-size:12px;color:var(--soft);text-align:center;min-height:16px}
+.status.ok{color:#A8E0B0}
+.status.bad{color:#F0B4B4}
+.aud{width:100%;margin-top:10px}
+.split{display:flex;gap:10px}
+.split>*{flex:1}
+a{color:var(--gold)}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <div class="card">
+    <div class="kick">لوحة التحكم</div>
+    <h1>افتحي بكلمة السر</h1>
+    <p>نفس كلمة سر الموقع</p>
+    <form id="gateForm" autocomplete="off">
+      <input id="pw" type="password" placeholder="كلمة السر" aria-label="كلمة السر" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <div style="height:12px"></div>
+      <button class="btn" type="submit" id="gateBtn">افتح</button>
+    </form>
+    <p class="err" id="gateErr"></p>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <div class="wrap">
+      <h1>هدية · التحكم</h1>
+      <span class="live">تعديل مباشر</span>
+    </div>
+    <nav id="tabs">
+      <button data-tab="photos" class="on">الصور</button>
+      <button data-tab="story">الكلام</button>
+      <button data-tab="song">الأغنية</button>
+      <button data-tab="letter">الرسالة</button>
+      <button data-tab="pub">النشر</button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section class="panel on" id="p-photos">
+      <p class="hint">زوّد صور من موبايلك، واكتب تحت كل صورة كلمة صغيرة. أول صورتين بيظهروا تحت الجواب كمان.</p>
+      <div id="photoList"></div>
+      <label class="addrow" for="photoInput">+ ضيف صور</label>
+      <input id="photoInput" type="file" accept="image/*" multiple>
+    </section>
+
+    <section class="panel" id="p-story">
+      <p class="hint">كل ذكرى: التاريخ، عنوان، وسطر أو اتنين. دي اللي بتظهر في «حكايتنا».</p>
+      <div id="storyList"></div>
+      <div class="addrow" id="addStory">+ ضيف ذكرى</div>
+    </section>
+
+    <section class="panel" id="p-song">
+      <p class="hint">اختار أغنية أو تسجيل صوتي من موبايلك. بيتشفّر وبيتشغّل من زرار الموسيقى في الموقع.</p>
+      <div class="row">
+        <label>اسم الأغنية</label>
+        <input id="songTitle" placeholder="اسم الأغنية">
+        <label>اسم الفنان</label>
+        <input id="songArtist" placeholder="اسم الفنان">
+        <audio id="songPreview" class="aud" controls hidden></audio>
+        <div class="acts">
+          <button class="mini del" id="songClear" type="button">شيل الأغنية</button>
+        </div>
+      </div>
+      <label class="addrow" for="songInput" id="songPick">+ اختار ملف صوتي</label>
+      <input id="songInput" type="file" accept="audio/*">
+      <p class="hint" id="songInfo" style="margin-top:12px"></p>
+    </section>
+
+    <section class="panel" id="p-letter">
+      <p class="hint">نص الجواب. سيب سطر فاضي بين كل فقرة.</p>
+      <div class="row">
+        <label>البداية (ندى،)</label>
+        <input id="letGreet">
+        <label>النص</label>
+        <textarea id="letBody" rows="9"></textarea>
+        <label>التوقيع</label>
+        <input id="letSig">
+        <label>التاريخ</label>
+        <input id="letDate">
+      </div>
+    </section>
+
+    <section class="panel" id="p-pub">
+      <p class="hint">عشان التنزيل يشتغل لوحده، محتاج توكن من GitHub — مرة واحدة بس على الموبايل ده.</p>
+      <div class="row">
+        <label>توكن GitHub</label>
+        <input id="token" type="password" placeholder="ghp_…" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <div class="acts">
+          <button class="mini" id="saveToken" type="button">احفظ</button>
+          <button class="mini" id="testToken" type="button">اختبر</button>
+        </div>
+        <p class="hint" style="margin:10px 0 0">
+          لو معندكش: افتح <a href="https://github.com/settings/tokens/new?scopes=repo&amp;description=gift-dashboard" target="_blank" rel="noopener">اللينك ده</a>،
+          انزل تحت واختار Generate token، وانسخ اللي يظهر والصقه هنا. اختار مدة أسبوعين مثلاً.
+        </p>
+      </div>
+      <div class="row">
+        <label>خطة بديلة</label>
+        <p class="hint" style="margin:0 0 10px">لو النشر مش شغال، نزّل الملف وارفعه على GitHub بنفسك (Add file ← Upload files).</p>
+        <button class="btn ghost" id="downloadBtn" type="button">نزّل index.html</button>
+      </div>
+      <p class="hint">بعد النشر الموقع بياخد حوالي ٤٠ ثانية يبقى لايف.</p>
+    </section>
+  </main>
+
+  <div class="pub">
+    <div class="wrap">
+      <button class="btn" id="publishBtn">انشر على الموقع</button>
+      <div class="status" id="status"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ إعدادات ============ */
+const REPO = 'All-4-Nada/gift';
+const BRANCH = 'main';
+const LIVE = 'https://all-4-nada.github.io/gift/';
+const TOKEN_KEY = 'gift_gh_token';
+
+let PW = '', CFG = null, KEY = null, SALT = '', SRC = '';
+let AUDIO_BYTES = null, AUDIO_NAME = '';
+let DRAFT = null; // working copy of cfg
+
+/* ============ أدوات ============ */
+const $ = s => document.querySelector(s);
+const el = (t, c, txt) => { const n = document.createElement(t); if (c) n.className = c; if (txt != null) n.textContent = txt; return n; };
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+function b64e(u8) { let s = ''; const CH = 0x8000; for (let i = 0; i < u8.length; i += CH) s += String.fromCharCode.apply(null, u8.subarray(i, i + CH)); return btoa(s); }
+const enc = new TextEncoder(), dec = new TextDecoder();
+
+async function derive(pw, saltB64) {
+  const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64d(saltB64), iterations: 310000, hash: 'SHA-256' },
+    base, { name: 'AES-GCM', length: 256 }, false, ['decrypt', 'encrypt']);
+}
+function setStatus(msg, kind) { const s = $('#status'); s.textContent = msg || ''; s.className = 'status' + (kind ? ' ' + kind : ''); }
+
+/* ============ القفل ============ */
+$('#gateForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const pw = $('#pw').value;
+  if (!pw) return;
+  const btn = $('#gateBtn'), err = $('#gateErr');
+  btn.disabled = true; btn.textContent = 'بيفتح…'; err.textContent = '';
+  try {
+    const r = await fetch('index.html?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error('fetch');
+    SRC = await r.text();
+    const m = SRC.match(/const ENC = \{[\s\S]*?\n\};/);
+    if (!m) throw new Error('noenc');
+    const body = m[0].slice(m[0].indexOf('{'), m[0].lastIndexOf('}') + 1);
+    const info = new Function('return ' + body)();
+    SALT = info.salt;
+    KEY = await derive(pw, info.salt);
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(info.iv) }, KEY, b64d(info.ct));
+    CFG = JSON.parse(dec.decode(pt));
+    PW = pw;
+    start();
+  } catch (ex) {
+    err.textContent = 'كلمة السر مش مظبوطة';
+    btn.disabled = false; btn.textContent = 'افتح';
+  }
+});
+
+/* ============ بدء التطبيق ============ */
+function start() {
+  DRAFT = JSON.parse(JSON.stringify(CFG));
+  DRAFT.gallery = DRAFT.gallery || [];
+  DRAFT.timeline = DRAFT.timeline || [];
+  DRAFT.letter = DRAFT.letter || { greet: '', paragraphs: [], signature: '', date: '' };
+  DRAFT.song = DRAFT.song || { title: '', artist: '' };
+  $('#gate').remove();
+  $('#app').hidden = false;
+  $('#token').value = localStorage.getItem(TOKEN_KEY) || '';
+  $('#songTitle').value = DRAFT.song.title || '';
+  $('#songArtist').value = DRAFT.song.artist || '';
+  $('#letGreet').value = DRAFT.letter.greet || '';
+  $('#letBody').value = (DRAFT.letter.paragraphs || []).join('\n\n');
+  $('#letSig').value = DRAFT.letter.signature || '';
+  $('#letDate').value = DRAFT.letter.date || '';
+  renderPhotos(); renderStory(); updateSongInfo();
+  if (DRAFT.song && DRAFT.song.enc) setStatus('في أغنية منشورة على الموقع');
+}
+
+/* ============ تابات ============ */
+$('#tabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-tab]'); if (!b) return;
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + b.dataset.tab));
+  if (b.dataset.tab === 'letter') pullLetter();
+});
+
+/* ============ الصور ============ */
+function renderPhotos() {
+  const box = $('#photoList'); box.innerHTML = '';
+  if (!DRAFT.gallery.length) { box.appendChild(el('div', 'empty', 'مفيش صور لسه')); return; }
+  DRAFT.gallery.forEach((g, i) => {
+    const row = el('div', 'row');
+    const top = el('div', 'top');
+    const th = el('div', 'thumb');
+    if (g.src) th.style.backgroundImage = `url('${g.src}')`;
+    else th.style.background = `linear-gradient(150deg,#F6C9AE,#B5645F)`;
+    top.appendChild(th);
+    const cap = el('input'); cap.placeholder = 'كلمة تحت الصورة'; cap.value = g.caption || '';
+    cap.addEventListener('input', () => { DRAFT.gallery[i].caption = cap.value; });
+    top.appendChild(cap);
+    row.appendChild(top);
+    const acts = el('div', 'acts');
+    const up = el('button', 'mini', '↑'); up.type = 'button';
+    up.addEventListener('click', () => { if (i > 0) { const a = DRAFT.gallery; [a[i - 1], a[i]] = [a[i], a[i - 1]]; renderPhotos(); } });
+    const dn = el('button', 'mini', '↓'); dn.type = 'button';
+    dn.addEventListener('click', () => { const a = DRAFT.gallery; if (i < a.length - 1) { [a[i + 1], a[i]] = [a[i], a[i + 1]]; renderPhotos(); } });
+    const del = el('button', 'mini del', 'احذف'); del.type = 'button';
+    del.addEventListener('click', () => { DRAFT.gallery.splice(i, 1); renderPhotos(); });
+    acts.append(up, dn, del);
+    row.appendChild(acts);
+    box.appendChild(row);
+  });
+}
+
+$('#photoInput').addEventListener('change', async e => {
+  const files = Array.from(e.target.files || []);
+  if (!files.length) return;
+  setStatus('بيجهّز الصور…');
+  for (const f of files) {
+    try {
+      const dataUrl = await shrink(f);
+      DRAFT.gallery.push({ caption: '', tone: 1, src: dataUrl });
+    } catch (err) { setStatus('صورة مش راضية تتقرأ', 'bad'); }
+  }
+  e.target.value = '';
+  renderPhotos();
+  setStatus('الصور اتضافت — اضغط انشر');
+});
+
+function shrink(file, max = 900, q = 0.68) {
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      let w = img.naturalWidth, h = img.naturalHeight;
+      const s = Math.min(1, max / Math.max(w, h));
+      w = Math.round(w * s); h = Math.round(h * s);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg', q));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('img')); };
+    img.src = url;
+  });
+}
+
+/* ============ الكلام ============ */
+function renderStory() {
+  const box = $('#storyList'); box.innerHTML = '';
+  if (!DRAFT.timeline.length) { box.appendChild(el('div', 'empty', 'مفيش ذكريات لسه')); return; }
+  DRAFT.timeline.forEach((it, i) => {
+    const row = el('div', 'row');
+    row.appendChild(el('label', null, 'التاريخ'));
+    const d = el('input'); d.value = it.date || ''; d.placeholder = '٢١ نوفمبر ٢٠٢٦';
+    d.addEventListener('input', () => { DRAFT.timeline[i].date = d.value; });
+    row.appendChild(d);
+    row.appendChild(el('label', null, 'العنوان'));
+    const t = el('input'); t.value = it.title || ''; t.placeholder = 'أول قهوة';
+    t.addEventListener('input', () => { DRAFT.timeline[i].title = t.value; });
+    row.appendChild(t);
+    row.appendChild(el('label', null, 'الكلام'));
+    const x = el('textarea'); x.rows = 2; x.value = it.text || '';
+    x.addEventListener('input', () => { DRAFT.timeline[i].text = x.value; });
+    row.appendChild(x);
+    const acts = el('div', 'acts');
+    const del = el('button', 'mini del', 'احذف'); del.type = 'button';
+    del.addEventListener('click', () => { DRAFT.timeline.splice(i, 1); renderStory(); });
+    acts.appendChild(del); row.appendChild(acts);
+    box.appendChild(row);
+  });
+}
+$('#addStory').addEventListener('click', () => {
+  DRAFT.timeline.push({ date: '', title: '', text: '' });
+  renderStory();
+  const rows = document.querySelectorAll('#storyList .row');
+  const last = rows[rows.length - 1];
+  if (last) { last.scrollIntoView({ behavior: 'smooth', block: 'center' }); last.querySelector('input').focus(); }
+});
+
+/* ============ الأغنية ============ */
+function updateSongInfo() {
+  const info = $('#songInfo');
+  if (AUDIO_BYTES) info.textContent = `جاهزة للنشر: ${AUDIO_NAME} · ${(AUDIO_BYTES.length / 1048576).toFixed(1)} ميجا`;
+  else if (DRAFT.song && DRAFT.song.enc) info.textContent = 'في أغنية منشورة بالفعل. اختار ملف جديد لو عايز تبدلها.';
+  else info.textContent = 'مفيش أغنية لسه.';
+}
+$('#songInput').addEventListener('change', async e => {
+  const f = (e.target.files || [])[0];
+  if (!f) return;
+  if (f.size > 12 * 1024 * 1024) { setStatus('الملف كبير — خليه أقل من ١٢ ميجا', 'bad'); e.target.value = ''; return; }
+  AUDIO_BYTES = new Uint8Array(await f.arrayBuffer());
+  AUDIO_NAME = f.name || 'song';
+  const a = $('#songPreview'); a.src = URL.createObjectURL(f); a.hidden = false;
+  if (!DRAFT.song.title) DRAFT.song.title = AUDIO_NAME.replace(/\.[^.]+$/, '');
+  $('#songTitle').value = DRAFT.song.title || '';
+  updateSongInfo();
+  setStatus('الأغنية جاهزة — اضغط انشر');
+});
+$('#songClear').addEventListener('click', () => {
+  AUDIO_BYTES = null; AUDIO_NAME = '';
+  DRAFT.song = { title: '', artist: '', enc: false };
+  $('#songPreview').hidden = true; $('#songTitle').value = ''; $('#songArtist').value = '';
+  updateSongInfo();
+  setStatus('الأغنية هتتشال لما تنشر');
+});
+$('#songTitle').addEventListener('input', e => { DRAFT.song.title = e.target.value; });
+$('#songArtist').addEventListener('input', e => { DRAFT.song.artist = e.target.value; });
+
+/* ============ الرسالة ============ */
+function pullLetter() {
+  DRAFT.letter = {
+    greet: $('#letGreet').value,
+    paragraphs: $('#letBody').value.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean),
+    signature: $('#letSig').value,
+    date: $('#letDate').value
+  };
+}
+
+/* ============ التوكن ============ */
+function ghHeaders() {
+  return {
+    'Authorization': 'Bearer ' + ($('#token').value || '').trim(),
+    'Accept': 'application/vnd.github+json',
+    'Content-Type': 'application/json'
+  };
+}
+$('#saveToken').addEventListener('click', () => {
+  const t = ($('#token').value || '').trim();
+  if (!t) { setStatus('الصق التوكن الأول', 'bad'); return; }
+  localStorage.setItem(TOKEN_KEY, t);
+  setStatus('التوكن اتحفظ على الموبايل ده', 'ok');
+});
+$('#testToken').addEventListener('click', async () => {
+  setStatus('بنجرب التوكن…');
+  try {
+    const r = await fetch('https://api.github.com/repos/' + REPO, { headers: ghHeaders() });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.message || r.status);
+    setStatus('التوكن شغال على ' + j.full_name, 'ok');
+  } catch (e) { setStatus('التوكن مش شغال: ' + e.message, 'bad'); }
+});
+
+/* ============ النشر ============ */
+async function encryptCfg() {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, KEY, enc.encode(JSON.stringify(DRAFT)));
+  return `const ENC = {\n  v: 1, iter: 310000,\n  salt: "${SALT}",\n  iv: "${b64e(iv)}",\n  ct: "${b64e(new Uint8Array(ct))}"\n};`;
+}
+
+async function putFile(path, text, message) {
+  const api = 'https://api.github.com/repos/' + REPO + '/contents/' + path;
+  let sha = null;
+  const g = await fetch(api + '?ref=' + BRANCH, { headers: ghHeaders() });
+  if (g.ok) { const j = await g.json(); sha = j.sha; }
+  else if (g.status !== 404) { const j = await g.json().catch(() => ({})); throw new Error(j.message || ('GET ' + g.status)); }
+  const body = { message, content: b64e(enc.encode(text)), branch: BRANCH };
+  if (sha) body.sha = sha;
+  const p = await fetch(api, { method: 'PUT', headers: ghHeaders(), body: JSON.stringify(body) });
+  const j = await p.json().catch(() => ({}));
+  if (!p.ok) throw new Error(j.message || ('PUT ' + p.status));
+  return j;
+}
+
+async function build() {
+  pullLetter();
+  DRAFT.song = DRAFT.song || {};
+  if (AUDIO_BYTES) DRAFT.song.enc = true;
+  else if (DRAFT.song.enc === undefined) DRAFT.song.enc = false;
+  const newEnc = await encryptCfg();
+  const m = SRC.match(/const ENC = \{[\s\S]*?\n\};/);
+  if (!m) throw new Error('مش لاقي بلوك التشفير في index.html');
+  const newSrc = SRC.slice(0, m.index) + newEnc + SRC.slice(m.index + m[0].length);
+  return newSrc;
+}
+
+$('#publishBtn').addEventListener('click', async () => {
+  const btn = $('#publishBtn');
+  btn.disabled = true;
+  try {
+    const token = ($('#token').value || '').trim();
+    if (!token) { setStatus('محتاج توكن GitHub الأول (تاب النشر)', 'bad'); btn.disabled = false; return; }
+    setStatus('بيشفّر ويجهّز…');
+    const newSrc = await build();
+    if (AUDIO_BYTES) {
+      setStatus('بيرفع الأغنية…');
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, KEY, AUDIO_BYTES);
+      const all = new Uint8Array(iv.length + ct.byteLength);
+      all.set(iv, 0); all.set(new Uint8Array(ct), iv.length);
+      await putFile('assets/song.enc', b64e(all), 'Update song from dashboard');
+    }
+    setStatus('بيرفع الموقع…');
+    await putFile('index.html', newSrc, 'Update gift content from dashboard');
+    SRC = newSrc; CFG = JSON.parse(JSON.stringify(DRAFT)); AUDIO_BYTES = null;
+    updateSongInfo();
+    setStatus('اتنشر ✅ استنى ٤٠ ثانية وبعدين افتح ' + LIVE, 'ok');
+  } catch (e) {
+    setStatus('فشل النشر: ' + (e.message || e), 'bad');
+  }
+  btn.disabled = false;
+});
+
+$('#downloadBtn').addEventListener('click', async () => {
+  try {
+    const newSrc = await build();
+    const blob = new Blob([newSrc], { type: 'text/html;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'index.html';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    setStatus('نزّل index.html — ارفعه على GitHub', 'ok');
+  } catch (e) { setStatus('فشل: ' + e.message, 'bad'); }
+});
+</script>
+</body>
+</html>
