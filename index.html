@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#241119">
 <meta name="robots" content="noindex, nofollow">
-<title>محمد وندى</title>
+<title>هدية</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Reem+Kufi:wght@600;700&family=Amiri:wght@400;700&display=swap">
@@ -304,6 +304,34 @@ body.opened .env .seal{transform:translateX(-50%) translateY(26px) scale(.6);opa
 .letter-foot{display:flex;align-items:center;justify-content:center;gap:11px;margin-top:48px;font-family:'Reem Kufi',sans-serif;font-size:13px;letter-spacing:.16em;color:rgba(232,206,134,.82);font-weight:600}
 .letter-foot svg{width:11px;height:11px;fill:#E8CE86;opacity:.9}
 
+/* ---------- شاشة القفل ---------- */
+.lock{
+  position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:26px;
+  background:radial-gradient(85% 50% at 50% 0%, #7A3654 0%, #40202F 52%, #241119 100%);
+}
+.lock-card{
+  width:100%;max-width:352px;text-align:center;padding:34px 24px 30px;border-radius:28px;
+  background:rgba(255,255,255,.035);border:1px solid rgba(232,206,134,.22);
+  box-shadow:0 30px 50px -34px rgba(0,0,0,.9);
+}
+.lock-kicker{font-size:10.5px;letter-spacing:.3em;font-weight:700;color:rgba(232,206,134,.85)}
+.lock-title{font-family:'Reem Kufi',sans-serif;font-weight:700;font-size:26px;margin:16px 0 6px;color:#FDF2E2}
+.lock-sub{font-size:12.5px;color:rgba(248,234,217,.6);margin-bottom:22px;line-height:1.7}
+.lock-form{display:flex;flex-direction:column;gap:10px}
+.lock-form input{
+  width:100%;padding:14px 16px;border-radius:14px;border:1px solid rgba(232,206,134,.28);
+  background:rgba(0,0,0,.3);color:#FDF2E2;font-family:inherit;font-size:15px;text-align:center;letter-spacing:.1em;
+}
+.lock-form input::placeholder{color:rgba(248,234,217,.32);letter-spacing:0}
+.lock-form input:focus{outline:none;border-color:rgba(232,206,134,.62)}
+.lock-form button{
+  padding:14px 20px;border-radius:14px;border:0;cursor:pointer;font-family:inherit;font-size:15px;font-weight:700;color:#2A1520;
+  background:linear-gradient(135deg,#F2DFAE 0%,#D8B44A 52%,#B08D28 100%);
+  box-shadow:0 16px 26px -16px rgba(201,162,39,.7);
+}
+.lock-err{min-height:18px;margin-top:12px;font-size:12px;font-weight:600;color:#F0B4B4}
+body:not(.unlocked) #app,body:not(.unlocked) .music-btn{display:none}
+
 /* ---------- زر الموسيقى ---------- */
 .music-btn{
   position:fixed;bottom:20px;left:20px;z-index:60;
@@ -353,6 +381,18 @@ body.playing .bars i:nth-child(4){height:12px;animation-delay:.1s}
 </style>
 </head>
 <body>
+<div class="lock" id="lock">
+  <div class="lock-card">
+    <div class="lock-kicker">هدية صغيرة</div>
+    <h1 class="lock-title">الموقع مقفول</h1>
+    <p class="lock-sub">اكتب كلمة السر اللي وصلك عشان تفتح</p>
+    <form class="lock-form" id="lockForm" autocomplete="off">
+      <input id="pw" type="password" placeholder="كلمة السر" aria-label="كلمة السر" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <button type="submit" id="unlockBtn">افتح</button>
+    </form>
+    <p class="lock-err" id="lockErr"></p>
+  </div>
+</div>
 <main id="app">
   <section class="scene s-envelope" id="top"></section>
   <section class="scene s-counter" id="counter"></section>
@@ -373,67 +413,11 @@ body.playing .bars i:nth-child(4){height:12px;animation-delay:.1s}
 /* =========================================================
    CONFIG — عدّل من هنا فقط
    ========================================================= */
-const CONFIG = {
-  names: { a: "محمد", b: "ندى" },
-
-  startDate: "2024-02-14T20:00:00",   // ← تاريخ البداية
-  startLabel: "١٤ فبراير ٢٠٢٤",
-
-  cover: {
-    kicker: "هدية صغيرة",
-    sub: "في حاجة مستنياك جوه",
-    cta: "اضغط لتفتح"
-  },
-
-  counter: {
-    kicker: "من أول يوم",
-    label: "بقالنا مع بعض",
-    foot: "وكل ثانية بتعدّي، بتزيد حاجة حلوة."
-  },
-
-  timeline: [
-    { date: "١٤ فبراير ٢٠٢٤", title: "أول مرة اتكلمنا", text: "قعدنا نتكلم لحد الفجر ومحسّيناش بالوقت خالص." },
-    { date: "٣ مارس ٢٠٢٤",   title: "أول قهوة مع بعض", text: "طلبت حاجة مش عارف اسمها، وضحكنا عليها شهر." },
-    { date: "٢١ يونيو ٢٠٢٤", title: "أول رحلة",       text: "البحر كان برد والساعة عدّت بسرعة." },
-    { date: "٧ ديسمبر ٢٠٢٦", title: "النهاردة",       text: "لسه بنضحك على نفس الحكايات، وده أحلى حاجة." }
-  ],
-
-  chat: {
-    name: "ندى", status: "أونلاين", day: "اليوم",
-    lines: [
-      { from: "in",  text: "صباح الخير", time: "١٠:١٢" },
-      { from: "out", text: "صباح الفل، نمتي امتى؟", time: "١٠:١٤" },
-      { from: "in",  text: "متأخر… كنت بقرا حاجة بعتّهالي", time: "١٠:١٥" },
-      { from: "out", text: "وقريتيها كلها؟", time: "١٠:١٥" },
-      { from: "in",  text: "لسه… بس أول صفحة عجبتني", time: "١٠:١٦" },
-      { from: "out", text: "طب استني، عندي حاجة عايز أوريك", time: "١٠:١٧" },
-      { from: "in",  text: "خير؟", time: "١٠:١٨" },
-      { from: "out", text: "عملتلك حاجة صغيرة… افتحيها من اللينك", time: "١٠:١٨" },
-      { from: "in",  text: "بتتكلم بجد؟", time: "١٠:١٩" }
-    ]
-  },
-
-  // src: "photos/1.jpg"  ← حطّ اسم الصورة، أو سيبها فاضية وهيظهر بلون بديل
-  gallery: [
-    { caption: "أول صورة مع بعض", tone: 1, src: "" },
-    { caption: "يوم البحر",        tone: 2, src: "" },
-    { caption: "قهوتنا المفضلة",   tone: 3, src: "" },
-    { caption: "ضحكة مش بتتكرر",   tone: 4, src: "" },
-    { caption: "مكان بنحبه",       tone: 2, src: "" }
-  ],
-
-  letter: {
-    greet: "ندى،",
-    paragraphs: [
-      "مش عارف أبدأ منين، بس خليني أقول إن كل يوم بيعدّي وأنا مبسوط إنك فيه.",
-      "عملتلك الحاجة دي عشان الكلام المكتوب بيفضل، والصور بتفكّرنا باللي بنساه.",
-      "كل سنة وأنت أحلى حاجة في يومي."
-    ],
-    signature: "محمد",
-    date: "٧ ديسمبر ٢٠٢٦"
-  },
-
-  song: { title: "اسم الأغنية", artist: "اسم الفنان", src: "assets/song.mp3" }
+const ENC = {
+  v: 1, iter: 310000,
+  salt: "dngsdIWAjFIj5YVE6tBLiQ==",
+  iv: "Azoqo10CJ8TsmbwK",
+  ct: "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"
 };
 
 /* ---------- أيقونات ---------- */
@@ -447,6 +431,7 @@ const ICON = {
 const heart = () => '<svg viewBox="0 0 24 24"><path d="M12 21s-7.6-4.7-9.7-9.2C.7 8.1 2.6 4.5 6.2 4.1c2-.2 3.8.9 4.8 2.6l1 1.7 1-1.7c1-1.7 2.8-2.8 4.8-2.6 3.6.4 5.5 4 3.9 7.7C19.6 16.3 12 21 12 21z"/></svg>';
 const AR = n => String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 
+function renderSite(CONFIG){
 /* ---------- ١ · الغلاف ---------- */
 document.getElementById('top').innerHTML = `
   <div class="glow"></div>
@@ -608,6 +593,52 @@ btn.addEventListener('click', async () => {
   }
 });
 audio.addEventListener('error', () => { say('مش لاقي ملف الأغنية — ضيفه في assets/song.mp3'); });
+}
+
+/* ---------- فتح القفل ---------- */
+const b64d = str => Uint8Array.from(atob(str), c => c.charCodeAt(0));
+const lockEl = document.getElementById('lock');
+const formEl = document.getElementById('lockForm');
+const pwEl = document.getElementById('pw');
+const errEl = document.getElementById('lockErr');
+const btnEl = document.getElementById('unlockBtn');
+
+async function unlockWith(password) {
+  const raw = new TextEncoder().encode(password);
+  const base = await crypto.subtle.importKey('raw', raw, 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: b64d(ENC.salt), iterations: ENC.iter, hash: 'SHA-256' },
+    base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(ENC.iv) }, key, b64d(ENC.ct));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+
+let opening = false;
+formEl.addEventListener('submit', async e => {
+  e.preventDefault();
+  if (opening) return;
+  const password = pwEl.value;
+  if (!password) return;
+  opening = true;
+  errEl.textContent = '';
+  btnEl.textContent = 'بيفتح…';
+  try {
+    const cfg = await unlockWith(password);
+    renderSite(cfg);
+    document.title = cfg.names.a + ' و' + cfg.names.b;
+    document.body.classList.add('unlocked');
+    if (lockEl) lockEl.remove();
+  } catch (err) {
+    errEl.textContent = 'كلمة السر غلط، جرّب تاني';
+    btnEl.textContent = 'افتح';
+    pwEl.select();
+  }
+  opening = false;
+});
+
+if (!ENC.ct) {
+  errEl.textContent = 'الموقع لسه بيتجهز';
+}
 </script>
 </body>
 </html>
