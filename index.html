@@ -700,9 +700,24 @@ if (letterScene) letterIO.observe(letterScene);
 const audio = document.getElementById('song');
 const btn = document.getElementById('musicBtn');
 const toast = document.getElementById('toast');
-const songSrc = (CONFIG.song.src || '').trim();
-if (songSrc) { audio.src = songSrc; }
-document.getElementById('musicTxt').textContent = `${CONFIG.song.title} · ${CONFIG.song.artist}`;
+const songSrc = ((CONFIG.song && CONFIG.song.src) || '').trim();
+const songEnc = !!(CONFIG.song && CONFIG.song.enc);
+let songReady = false;
+if (songSrc && !songEnc) { audio.src = songSrc; songReady = true; }
+document.getElementById('musicTxt').textContent =
+  (CONFIG.song && CONFIG.song.title) ? (CONFIG.song.title + ' · ' + (CONFIG.song.artist || '')) : 'مفيش أغنية';
+if (songEnc) { loadEncSong(); }
+async function loadEncSong() {
+  try {
+    const r = await fetch('assets/song.enc', { cache: 'no-store' });
+    if (!r.ok) return;
+    const raw = Uint8Array.from(atob((await r.text()).trim()), c => c.charCodeAt(0));
+    const iv = raw.slice(0, 12), ct = raw.slice(12);
+    const buf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, window.__siteKey, ct);
+    audio.src = URL.createObjectURL(new Blob([buf], { type: 'audio/mpeg' }));
+    songReady = true;
+  } catch (e) {}
+}
 
 let toastTimer;
 function say(msg) {
@@ -713,7 +728,7 @@ function say(msg) {
 }
 
 btn.addEventListener('click', async () => {
-  if (!songSrc) { say('مفيش ملف أغنية لسه — ضيفه في assets/song.mp3'); return; }
+  if (!songReady) { say('مفيش أغنية لسه'); return; }
   if (audio.paused) {
     try {
       await audio.play();
@@ -726,7 +741,7 @@ btn.addEventListener('click', async () => {
     document.body.classList.remove('playing');
   }
 });
-audio.addEventListener('error', () => { say('مش لاقي ملف الأغنية — ضيفه في assets/song.mp3'); });
+audio.addEventListener('error', () => { say('مش لاقي الأغنية'); });
 }
 
 /* ---------- فتح القفل ---------- */
@@ -742,7 +757,8 @@ async function unlockWith(password) {
   const base = await crypto.subtle.importKey('raw', raw, 'PBKDF2', false, ['deriveKey']);
   const key = await crypto.subtle.deriveKey(
     { name: 'PBKDF2', salt: b64d(ENC.salt), iterations: ENC.iter, hash: 'SHA-256' },
-    base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    base, { name: 'AES-GCM', length: 256 }, false, ['decrypt', 'encrypt']);
+  window.__siteKey = key;
   const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(ENC.iv) }, key, b64d(ENC.ct));
   return JSON.parse(new TextDecoder().decode(plain));
 }
