@@ -112,6 +112,7 @@ a{color:var(--gold)}
       <button data-tab="story">الكلام</button>
       <button data-tab="song">الأغنية</button>
       <button data-tab="letter">الرسالة</button>
+      <button data-tab="base">الأساسيات</button>
       <button data-tab="pub">النشر</button>
     </nav>
   </header>
@@ -161,8 +162,23 @@ a{color:var(--gold)}
       </div>
     </section>
 
+    <section class="panel" id="p-base">
+      <p class="hint">الأسماء وتاريخ البداية اللي العدّاد بيحسب منه. التاريخ بيتكتب عربي تحت العدّاد لوحده.</p>
+      <div class="row">
+        <label>الاسم الأول</label>
+        <input id="nameA">
+        <label>الاسم التاني</label>
+        <input id="nameB">
+        <label>تاريخ البداية</label>
+        <input id="startDate" type="date">
+        <label>اللي بيتكتب تحت العدّاد</label>
+        <input id="startLabel">
+      </div>
+    </section>
+
     <section class="panel" id="p-pub">
-      <p class="hint">عشان التنزيل يشتغل لوحده، محتاج توكن من GitHub — مرة واحدة بس على الموبايل ده.</p>
+      <p class="hint" id="tokenNote" hidden>التوكن متظبط — مش محتاج تعمل حاجة، اضغط انشر وخلاص.</p>
+      <p class="hint">لو حصلت مشكلة في النشر، ممكن تحط توكن GitHub بنفسك من هنا.</p>
       <div class="row">
         <label>توكن GitHub</label>
         <input id="token" type="password" placeholder="ghp_…" autocapitalize="off" autocorrect="off" spellcheck="false">
@@ -198,8 +214,10 @@ const REPO = 'All-4-Nada/gift';
 const BRANCH = 'main';
 const LIVE = 'https://all-4-nada.github.io/gift/';
 const TOKEN_KEY = 'gift_gh_token';
+// توكن مدمج مشفّر بكلمة سر الموقع — بيتفتح لوحده عند الفتح
+const TOKEN_ENC = { salt: "", iv: "", ct: "" };
 
-let PW = '', CFG = null, KEY = null, SALT = '', SRC = '';
+let PW = '', CFG = null, KEY = null, SALT = '', SRC = '', TOKEN = '';
 let AUDIO_BYTES = null, AUDIO_NAME = '';
 let DRAFT = null; // working copy of cfg
 
@@ -237,6 +255,13 @@ $('#gateForm').addEventListener('submit', async e => {
     const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(info.iv) }, KEY, b64d(info.ct));
     CFG = JSON.parse(dec.decode(pt));
     PW = pw;
+    if (TOKEN_ENC.ct) {
+      try {
+        const tk = await derive(pw, TOKEN_ENC.salt);
+        const t = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(TOKEN_ENC.iv) }, tk, b64d(TOKEN_ENC.ct));
+        TOKEN = dec.decode(t).trim();
+      } catch (e) { TOKEN = ''; }
+    }
     start();
   } catch (ex) {
     err.textContent = 'كلمة السر مش مظبوطة';
@@ -254,12 +279,18 @@ function start() {
   $('#gate').remove();
   $('#app').hidden = false;
   $('#token').value = localStorage.getItem(TOKEN_KEY) || '';
+  if (TOKEN) { const n = document.getElementById('tokenNote'); if (n) n.hidden = false; }
   $('#songTitle').value = DRAFT.song.title || '';
   $('#songArtist').value = DRAFT.song.artist || '';
   $('#letGreet').value = DRAFT.letter.greet || '';
   $('#letBody').value = (DRAFT.letter.paragraphs || []).join('\n\n');
   $('#letSig').value = DRAFT.letter.signature || '';
   $('#letDate').value = DRAFT.letter.date || '';
+  const sd = (DRAFT.startDate || '').slice(0, 10);
+  $('#nameA').value = (DRAFT.names && DRAFT.names.a) || '';
+  $('#nameB').value = (DRAFT.names && DRAFT.names.b) || '';
+  $('#startDate').value = sd;
+  $('#startLabel').value = DRAFT.startLabel || '';
   renderPhotos(); renderStory(); updateSongInfo();
   if (DRAFT.song && DRAFT.song.enc) setStatus('في أغنية منشورة على الموقع');
 }
@@ -391,6 +422,15 @@ $('#songClear').addEventListener('click', () => {
   updateSongInfo();
   setStatus('الأغنية هتتشال لما تنشر');
 });
+$('#startDate').addEventListener('change', e => {
+  const v = e.target.value;
+  if (!v) return;
+  try {
+    const lbl = new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' })
+      .format(new Date(v + 'T12:00:00'));
+    $('#startLabel').value = lbl;
+  } catch (err) {}
+});
 $('#songTitle').addEventListener('input', e => { DRAFT.song.title = e.target.value; });
 $('#songArtist').addEventListener('input', e => { DRAFT.song.artist = e.target.value; });
 
@@ -407,7 +447,7 @@ function pullLetter() {
 /* ============ التوكن ============ */
 function ghHeaders() {
   return {
-    'Authorization': 'Bearer ' + ($('#token').value || '').trim(),
+    'Authorization': 'Bearer ' + (TOKEN || ($('#token').value || '').trim()),
     'Accept': 'application/vnd.github+json',
     'Content-Type': 'application/json'
   };
@@ -449,8 +489,15 @@ async function putFile(path, text, message) {
   return j;
 }
 
+function pullBasics() {
+  DRAFT.names = { a: $('#nameA').value.trim() || (DRAFT.names && DRAFT.names.a) || '', b: $('#nameB').value.trim() || (DRAFT.names && DRAFT.names.b) || '' };
+  const v = $('#startDate').value;
+  if (v) DRAFT.startDate = v + 'T00:00:00';
+  DRAFT.startLabel = $('#startLabel').value.trim() || DRAFT.startLabel;
+}
+
 async function build() {
-  pullLetter();
+  pullLetter(); pullBasics();
   DRAFT.song = DRAFT.song || {};
   if (AUDIO_BYTES) DRAFT.song.enc = true;
   else if (DRAFT.song.enc === undefined) DRAFT.song.enc = false;
@@ -465,7 +512,7 @@ $('#publishBtn').addEventListener('click', async () => {
   const btn = $('#publishBtn');
   btn.disabled = true;
   try {
-    const token = ($('#token').value || '').trim();
+    const token = TOKEN || ($('#token').value || '').trim();
     if (!token) { setStatus('محتاج توكن GitHub الأول (تاب النشر)', 'bad'); btn.disabled = false; return; }
     setStatus('بيشفّر ويجهّز…');
     const newSrc = await build();
