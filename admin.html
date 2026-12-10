@@ -113,6 +113,7 @@ a{color:var(--gold)}
       <button data-tab="song">الأغنية</button>
       <button data-tab="letter">الرسالة</button>
       <button data-tab="base">الأساسيات</button>
+      <button data-tab="visits">سجل الزيارات</button>
       <button data-tab="pub">النشر</button>
     </nav>
   </header>
@@ -129,6 +130,12 @@ a{color:var(--gold)}
       <p class="hint">كل ذكرى: التاريخ، عنوان، وسطر أو اتنين. دي اللي بتظهر في «حكايتنا».</p>
       <div id="storyList"></div>
       <div class="addrow" id="addStory">+ ضيف ذكرى</div>
+    </section>
+
+    <section class="panel" id="p-visits">
+      <p class="hint">كل مرة حد يفتح الموقع بكلمة السر بتتسجل هنا: الوقت والجهاز. السجل مشفّر.</p>
+      <button class="btn ghost sm" id="visitRefresh" type="button">تحديث</button>
+      <div id="visitList" style="margin-top:12px"></div>
     </section>
 
     <section class="panel" id="p-song">
@@ -295,12 +302,38 @@ function start() {
   if (DRAFT.song && DRAFT.song.enc) setStatus('في أغنية منشورة على الموقع');
 }
 
+
+/* ============ سجل الزيارات ============ */
+const KIND_AR = { ok: '✅ فتحت الموقع', fail: '⚠️ كلمة سر غلط' };
+function visitLine(v) {
+  return (KIND_AR[v.kind] || v.kind) + '\n' + v.cairo + ' (توقيت القاهرة)\n' + [v.dev, v.os, v.br].filter(Boolean).join(' · ') + '\nالشاشة ' + v.scr + ' · اللغة ' + (v.lang || '-');
+}
+window.visitsText = n => (window.VISITS || []).slice().reverse().slice(0, n || 10).map(visitLine).join('\n\n');
+async function loadVisits() {
+  const box = $('#visitList'); box.textContent = 'بيحمّل…';
+  try {
+    const r = await fetch('https://api.github.com/repos/' + REPO + '/contents/assets/visits.enc?ref=' + BRANCH + '&t=' + Date.now(), { headers: ghHeaders(), cache: 'no-store' });
+    if (r.status === 404) { window.VISITS = []; box.textContent = 'مفيش زيارات متسجلة لسه'; return; }
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    const raw = b64d(atob(j.content.replace(/\s/g, '')));
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: raw.slice(0, 12) }, KEY, raw.slice(12));
+    window.VISITS = JSON.parse(dec.decode(pt));
+    box.innerHTML = '';
+    const arr = window.VISITS.slice().reverse();
+    if (!arr.length) { box.textContent = 'مفيش زيارات متسجلة لسه'; return; }
+    arr.forEach(v => { const d = el('div', 'row'); d.style.whiteSpace = 'pre-line'; d.style.fontSize = '13px'; d.style.lineHeight = '1.8'; d.textContent = visitLine(v); box.appendChild(d); });
+  } catch (e) { box.textContent = 'مقدرتش أحمّل السجل: ' + (e.message || e); }
+}
+$('#visitRefresh').addEventListener('click', loadVisits);
+
 /* ============ تابات ============ */
 $('#tabs').addEventListener('click', e => {
   const b = e.target.closest('button[data-tab]'); if (!b) return;
   document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + b.dataset.tab));
   if (b.dataset.tab === 'letter') pullLetter();
+  if (b.dataset.tab === 'visits') loadVisits();
 });
 
 /* ============ الصور ============ */
