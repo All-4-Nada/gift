@@ -537,7 +537,8 @@ async function build() {
   const newEnc = await encryptCfg();
   const m = SRC.match(/const ENC = \{[\s\S]*?\n\};/);
   if (!m) throw new Error('مش لاقي بلوك التشفير في index.html');
-  const newSrc = SRC.slice(0, m.index) + newEnc + SRC.slice(m.index + m[0].length);
+  let newSrc = SRC.slice(0, m.index) + newEnc + SRC.slice(m.index + m[0].length);
+  newSrc = newSrc.replace(/(var V = )(\d+)(;)/, (x, p, n, s) => p + (parseInt(n, 10) + 1) + s);
   return newSrc;
 }
 
