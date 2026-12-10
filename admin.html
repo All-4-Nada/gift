@@ -306,7 +306,7 @@ function start() {
 /* ============ سجل الزيارات ============ */
 const KIND_AR = { ok: '✅ فتحت الموقع', fail: '⚠️ كلمة سر غلط' };
 function visitLine(v) {
-  return (KIND_AR[v.kind] || v.kind) + '\n' + v.cairo + ' (توقيت القاهرة)\n' + [v.dev, v.os, v.br].filter(Boolean).join(' · ') + '\nالشاشة ' + v.scr + ' · اللغة ' + (v.lang || '-');
+  return (KIND_AR[v.kind] || v.kind) + '\n' + v.cairo + ' (توقيت القاهرة)\n' + [v.dev, v.os, v.br].filter(Boolean).join(' · ') + (v.model ? '\nالموديل: ' + v.model : '') + '\nالشاشة ' + v.scr + ' · اللغة ' + (v.lang || '-');
 }
 window.visitsText = n => (window.VISITS || []).slice().reverse().slice(0, n || 10).map(visitLine).join('\n\n');
 async function loadVisits() {
